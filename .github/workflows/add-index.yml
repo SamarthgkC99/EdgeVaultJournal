@@ -1,0 +1,20 @@
+name: Add index.html
+on:
+  push:
+    paths:
+      - '.github/workflows/add-index.yml'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write test file
+        run: |
+          echo ok > test-perm.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add test-perm.txt
+          git commit -m "Check write permission"
+          git push
