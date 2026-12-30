@@ -474,6 +474,15 @@ td.ast{color:#fff;font-weight:600}
     </div>
   </div></div>
 
+  <div class="glass" style="max-width:520px"><div class="gi">
+    <div class="clabel">Credential File (.env)</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <p style="font-family:var(--mono);font-size:10px;color:var(--text3)">Each save also downloads <b>edgevault.env</b> to the Downloads folder on your phone. A web page cannot write into other folders by itself. Move the file to your own folder and keep it private.</p>
+      <button class="btn btn-ghost btn-sm" onclick="downloadEnv()">⬇ Download edgevault.env</button>
+      <div id="env-file-note" style="font-family:var(--mono);font-size:10px;color:var(--text3)"></div>
+    </div>
+  </div></div>
+
 </div>
 
 <!-- ═══ ADD TRADE ═══ -->
@@ -752,18 +761,37 @@ function hideLoad(){document.getElementById('loadOverlay').classList.remove('sho
    CONFIG / REDIS
 ══════════════════════════════════════ */
 const getCfg=()=>({url:localStorage.getItem('tj_url')||'',token:localStorage.getItem('tj_token')||''});
+function envText(){
+  const{url,token}=getCfg();
+  return ['# EdgeVault Journal credentials','REDIS_URL='+url,'REDIS_TOKEN='+token,'GROQ_API_KEY='+getGroqKey(),''].join('\n');
+}
+function downloadEnv(silent){
+  const blob=new Blob([envText()],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='edgevault.env';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  const n=document.getElementById('env-file-note');
+  if(n)n.textContent='Last file: edgevault.env -> Downloads ('+new Date().toLocaleTimeString()+')';
+  if(!silent)toast('edgevault.env saved to Downloads','ok');
+}
 function saveGroqKey(){
   const key = document.getElementById('cfg-groq').value.trim();
   if(!key){ toast('Enter a Groq API key','err'); return; }
   localStorage.setItem('tj_groq_key', key);
-  toast('Groq key saved','ok');
+  downloadEnv(true);
+  toast('Groq key saved - edgevault.env downloaded','ok');
 }
 
 function saveConfig(){
   const u=document.getElementById('cfg-url').value.trim(),t=document.getElementById('cfg-tok').value.trim();
   if(!u||!t){toast('Enter both fields','err');return}
   localStorage.setItem('tj_url',u);localStorage.setItem('tj_token',t);
-  toast('Config saved','ok');checkConn();
+  downloadEnv(true);
+  toast('Config saved - edgevault.env downloaded','ok');checkConn();
 }
 
 
